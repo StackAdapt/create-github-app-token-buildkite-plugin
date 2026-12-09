@@ -25,15 +25,20 @@ steps:
 
 ## How It Works
 
-1. The plugin authenticates as a GitHub App using the provided App ID and private key
-2. It retrieves an installation token for the app (expires after 1 hour)
-3. It sets the token as a Buildkite environment variable with the specified name
-4. The token can then be used in subsequent steps in your pipeline:
-   - As an environment variable in the current job
+1. The hook signs a JWT for the app (RS256, valid for 10 minutes) with its private key.
+2. It lists the app's installations and creates an installation token for the first one. The token expires after 1 hour.
+3. It sets the token in the job's environment with `buildkite-agent env set`, under `env-var-name` (`GITHUB_TOKEN` by default).
+
+The app ID and private key come from, in order: the plugin's settings, the `APP_ID` and `PRIVATE_KEY` variables (or `BUILDKITE_GITHUB_ID_SECRET` and `BUILDKITE_GITHUB_PRIVATE_KEY_SECRET`), then Buildkite secrets named `APP_ID` and `PRIVATE_KEY`.
+
+## Requirements
+
+`bash` and `curl`, plus one of `openssl`, `node` or `ruby` to sign the JWT. `jq` is used when present. There is nothing to compile: an earlier Go version built itself in every job, which took about 10s.
 
 ## Development
 
-To modify the plugin:
+The hook is `hooks/pre-command`. Run the tests, which stand in for GitHub and `buildkite-agent`, with:
 
-1. Update the Go code in `main.go` and related files
-2. Commit the changes
+```bash
+tests/pre-command.test.sh
+```

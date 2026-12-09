@@ -1,9 +1,9 @@
 name: Create GitHub App Token
-description: Creates a GitHub App token for a given app ID and private key
+description: Creates a GitHub App installation token and sets it in the job's environment
 author: https://github.com/ehsanjso
 requirements:
-  - go
   - bash
+  - curl
 configuration:
   properties:
     app-id:

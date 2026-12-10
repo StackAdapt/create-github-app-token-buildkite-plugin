@@ -12,6 +12,8 @@ PREFIX=BUILDKITE_PLUGIN_CREATE_GITHUB_APP_TOKEN_
 API_URL="${BUILDKITE_PLUGIN_CREATE_GITHUB_APP_TOKEN_API_URL:-https://api.github.com}"
 
 # Backwards compatible with the Go version's hook, which exported these.
+# setting() reads them by name (${!name}), which shellcheck can't follow.
+# shellcheck disable=SC2034
 if [[ -n "${BUILDKITE_GITHUB_ID_SECRET:-}" ]]; then APP_ID="$BUILDKITE_GITHUB_ID_SECRET"; fi
 if [[ -n "${BUILDKITE_GITHUB_PRIVATE_KEY_SECRET:-}" ]]; then PRIVATE_KEY="$BUILDKITE_GITHUB_PRIVATE_KEY_SECRET"; fi
 
